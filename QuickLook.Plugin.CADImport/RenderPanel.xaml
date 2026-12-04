@@ -7,6 +7,64 @@
              d:DesignWidth="800"
              mc:Ignorable="d">
     <Grid>
-        <WindowsFormsHost Name="presenter" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border x:Name="panToolbar" Grid.Row="0" Padding="6,2">
+            <Border.Resources>
+                <Style x:Key="PanButtonStyle" TargetType="{x:Type RadioButton}">
+                    <Setter Property="Width" Value="26" />
+                    <Setter Property="Height" Value="24" />
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="Margin" Value="2,0,0,0" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type RadioButton}">
+                                <Border x:Name="outline" CornerRadius="3" BorderThickness="1"
+                                        BorderBrush="Transparent" Background="Transparent">
+                                    <Grid>
+                                        <Border x:Name="highlight" CornerRadius="2"
+                                                Background="{TemplateBinding Foreground}" Opacity="0" />
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          RecognizesAccessKey="True" />
+                                    </Grid>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="highlight" Property="Opacity" Value="0.10" />
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="highlight" Property="Opacity" Value="0.22" />
+                                        <Setter TargetName="outline" Property="BorderBrush" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="outline" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Border.Resources>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <TextBlock x:Name="panLabel" Text="Drag with:" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <RadioButton x:Name="panLeft" Content="L" GroupName="PanButton"
+                             Style="{StaticResource PanButtonStyle}"
+                             ToolTip="Left mouse button" AutomationProperties.Name="Pan with left mouse button"
+                             Checked="OnPanButtonChecked" />
+                <RadioButton x:Name="panMiddle" Content="M" GroupName="PanButton"
+                             Style="{StaticResource PanButtonStyle}"
+                             ToolTip="Middle mouse button" AutomationProperties.Name="Pan with middle mouse button"
+                             Checked="OnPanButtonChecked" />
+                <RadioButton x:Name="panRight" Content="R" GroupName="PanButton"
+                             Style="{StaticResource PanButtonStyle}"
+                             ToolTip="Right mouse button" AutomationProperties.Name="Pan with right mouse button"
+                             Checked="OnPanButtonChecked" />
+            </StackPanel>
+        </Border>
+        <WindowsFormsHost Name="presenter" Grid.Row="1" />
     </Grid>
 </UserControl>

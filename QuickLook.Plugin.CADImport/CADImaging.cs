@@ -28,6 +28,8 @@ namespace QuickLook.Plugin.CADImport;
 
 internal partial class CADImaging : IDisposable
 {
+    private MouseButtons panDragButton;
+
     public CADImaging(CADPictureBox cadPictureBox)
     {
         cadImage = null;
@@ -63,6 +65,7 @@ internal partial class CADImaging : IDisposable
         cadPictBox.MouseDown += OnCADPictBoxMouseDown;
         cadPictBox.MouseMove += OnCADPictBoxMouseMove;
         cadPictBox.MouseUp += OnCADPictBoxMouseUp;
+        cadPictBox.MouseCaptureChanged += OnCADPictBoxMouseCaptureChanged;
         cadPictBox.MouseDoubleClick += OnCADPictBoxMouseDoubleClick;
         cadPictBox.VisibleChanged += (_, _) =>
         {
@@ -119,8 +122,9 @@ internal partial class CADImaging : IDisposable
 
     private void OnCADPictBoxMouseDown(object sender, MouseEventArgs e)
     {
-        if (e.Button == MouseButtons.Right)
+        if (!isMouseDown && e.Button == PanButtonSettings.Get())
         {
+            panDragButton = e.Button;
             CursorUpdated?.Invoke(this, new CADImagingEventArgs(CADImagingEventArgs.EventType.Cursor, [Cursors.Hand]));
             currentXClickPosition = e.X;
             currentYClickPosition = e.Y;
@@ -130,7 +134,20 @@ internal partial class CADImaging : IDisposable
 
     private void OnCADPictBoxMouseUp(object sender, MouseEventArgs e)
     {
+        if (isMouseDown && e.Button == panDragButton)
+            EndPan();
+    }
+
+    private void OnCADPictBoxMouseCaptureChanged(object sender, EventArgs e)
+    {
+        if (isMouseDown && cadPictBox != null && !cadPictBox.Capture)
+            EndPan();
+    }
+
+    private void EndPan()
+    {
         isMouseDown = false;
+        panDragButton = MouseButtons.None;
         cadPictBox.Cursor = Cursors.Default;
         cadPictBox.Invalidate();
     }
