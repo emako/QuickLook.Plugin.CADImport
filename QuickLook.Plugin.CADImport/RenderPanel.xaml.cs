@@ -17,6 +17,9 @@
 
 using CADImport.FaceModule;
 using System;
+using System.Windows;
+using System.Windows.Forms;
+using System.Windows.Media;
 using UserControl = System.Windows.Controls.UserControl;
 
 namespace QuickLook.Plugin.CADImport;
@@ -32,6 +35,35 @@ public partial class RenderPanel : UserControl, IDisposable
 
         cadImaging = new(cadPictBox = new CADPictureBox());
         presenter.Child = cadPictBox;
+
+        switch (PanButtonSettings.Get())
+        {
+            case MouseButtons.Left:
+                panLeft.IsChecked = true;
+                break;
+            case MouseButtons.Right:
+                panRight.IsChecked = true;
+                break;
+            default:
+                panMiddle.IsChecked = true;
+                break;
+        }
+    }
+
+    private void OnPanButtonChecked(object sender, RoutedEventArgs e)
+    {
+        MouseButtons button;
+        if (ReferenceEquals(sender, panLeft))
+            button = MouseButtons.Left;
+        else if (ReferenceEquals(sender, panMiddle))
+            button = MouseButtons.Middle;
+        else if (ReferenceEquals(sender, panRight))
+            button = MouseButtons.Right;
+        else
+            return;
+
+        if (PanButtonSettings.Get() != button)
+            PanButtonSettings.Set(button);
     }
 
     public void Dispose()
@@ -52,5 +84,14 @@ public partial class RenderPanel : UserControl, IDisposable
     public void SetTheme(bool isDark)
     {
         cadImaging.IsDark = isDark;
+
+        panToolbar.Background = isDark
+            ? new SolidColorBrush(Color.FromRgb(32, 32, 32))
+            : new SolidColorBrush(Color.FromRgb(240, 240, 240));
+        var foreground = isDark ? Brushes.White : Brushes.Black;
+        panLabel.Foreground = foreground;
+        panLeft.Foreground = foreground;
+        panMiddle.Foreground = foreground;
+        panRight.Foreground = foreground;
     }
 }
